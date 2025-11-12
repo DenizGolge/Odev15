@@ -1,23 +1,37 @@
-import { View } from 'react-native';
+import React from "react";
+import { router } from "expo-router";
+import { useMovies,  } from "../hooks/useMovies";
+import { useDeleteMovie } from "@/hooks/useDeleteMovie";
+import { useSearchParams } from "expo-router/build/hooks";
 
-import { Stack, useLocalSearchParams } from 'expo-router';
+const MovieDetails: React.FC = () => {
+  const { id } = useSearchParams();
+  const { data: movies } = useMovies();
+  const { mutate: deleteMovie } = useDeleteMovie();
 
-import { Container } from '@/components/Container';
-import { ScreenContent } from '@/components/ScreenContent';
+  const movie = movies?.find((m) => m.id === id);
 
-export default function Details() {
-  const { name } = useLocalSearchParams();
+  if (!movie) return <p>Film bulunamadı</p>;
+
+  const handleDelete = () => {
+    if (confirm("Bu filmi silmek istediğine emin misin?")) {
+      deleteMovie(movie.id!, { onSuccess: () => router.back() });
+    }
+  };
 
   return (
-    <View className={styles.container}>
-      <Stack.Screen options={{ title: 'Details' }} />
-      <Container>
-        <ScreenContent path="screens/details.tsx" title={`Showing details for user ${name}`} />
-      </Container>
-    </View>
+    <div style={{ width: 375, margin: "20px auto", background: "#fff", padding: 20 }}>
+      <button onClick={() => router.back()}>&lt; Geri</button>
+      <h2>{movie.name}</h2>
+      <p>Tür: {movie.type}</p>
+      <p>Puan: {movie.rating}</p>
+      <p>Açıklama: {movie.description}</p>
+      <button onClick={handleDelete} className="bg-red-500 color-white">
+        Sil
+      </button>
+      <button>Düzenle</button>
+    </div>
   );
-}
-
-const styles = {
-  container: 'flex flex-1 bg-white',
 };
+
+export default MovieDetails;
